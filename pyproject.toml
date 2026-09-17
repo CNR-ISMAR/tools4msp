@@ -2,29 +2,28 @@
 name = "tools4msp"
 version = "5.0.0"
 dependencies = [
-  "Django~=2.2",
+  "Django>=6.0,<6.1",
   "matplotlib",
   "jsonfield",
   "pandas",
   "geopandas",
   "django-extensions",
-  "django-filter",
-  "django-import-export",
-  "django-rest-swagger",
-  "djangorestframework",
-  "djangorestframework-gis",
-  "django-cleanup",
-  "django-import-export",
+  "django-filter>=24.2",
+  "django-import-export>=4.0",
+  "drf-spectacular>=0.27.0",
+  "djangorestframework>=3.16,<3.17",
+  "djangorestframework-gis>=1.0",
+  "django-cleanup>=8.0",
   "rectifiedgrid>=3.0",
   "seaborn",
   "slugify",
   "rasterstats",
   "SALib",
-  "django-treebeard",
-  "django-q",
+  "django-treebeard>=4.7",
+  "django-q2>=1.6",
   "drf-extensions",
 ]
-requires-python = "~=3.8.0"
+requires-python = ">=3.12"
 authors = [
   { name = "Stefano Menegon", email = "stefano.menegon@ismar.cnr.it" },
   { name = "Francesco Frassinelli", email = "fraph24@gmail.com" },
@@ -44,5 +43,5 @@ Repository = "https://github.com/CNR-ISMAR/tools4msp"
 "Bug Tracker" = "https://github.com/CNR-ISMAR/tools4msp/issues"
 
 [build-system]
-requires = ["setuptools >= 61.0"]
+requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"

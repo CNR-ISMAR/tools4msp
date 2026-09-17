@@ -9,7 +9,6 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.parsers import FileUploadParser, ParseError
 from rest_framework import status
-import coreapi, coreschema
 from rasterio.io import MemoryFile
 from rasterio.errors import RasterioIOError
 import json
@@ -27,7 +26,7 @@ from .serializers import CaseStudySerializer, CaseStudyLayerSerializer, CaseStud
     ContextSerializer, CaseStudyRunListSerializer
 from .models import CaseStudy, CaseStudyLayer, CaseStudyInput, DomainArea, CodedLabel, \
     CaseStudyRun, Context
-from rest_framework.schemas import AutoSchema
+from drf_spectacular.utils import extend_schema, OpenApiParameter, OpenApiTypes
 
 
 class ContextSerializerMixin(object):
@@ -131,29 +130,14 @@ class CaseStudyViewSet(NestedViewSetMixin, ActionSerializerMixin, viewsets.Model
         cs.set_domain_area()
         cs.save()
 
-    run_schema = AutoSchema(
-        manual_fields=[
-            coreapi.Field(
-                "selected_layers",
-                schema=coreschema.String(description="Comma-separated list of layer codes"),
-                required=False,
-                location='query'
-            ),
-            coreapi.Field(
-                "runtypelevel",
-                schema=coreschema.String(description="Level of run type: 3 (default)"),
-                required=False,
-                location='query'
-            ),
-            coreapi.Field(
-                "pivot_layer",
-                schema=coreschema.String(description="Codedlabel of the Pivot Layer to use for the analysis"),
-                required=False,
-                location='query'
-            ),
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("selected_layers", OpenApiTypes.STR, description="Comma-separated list of layer codes", required=False),
+            OpenApiParameter("runtypelevel", OpenApiTypes.INT, description="Level of run type: 3 (default)", required=False),
+            OpenApiParameter("pivot_layer", OpenApiTypes.STR, description="Codedlabel of the Pivot Layer to use for the analysis", required=False),
         ]
     )
-    @action(detail=True, schema=run_schema)
+    @action(detail=True)
     def run(self, request, *args, **kwargs):
         """
         Execute an analysis for the current CaseStudy according to the CaseStudy configuration. The reference to a new CaseStudyRun will be returned.

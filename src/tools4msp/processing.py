@@ -14,7 +14,7 @@ import numpy as np
 
 logger = logging.getLogger('tools4msp.processing')
 
-p = re.compile('{?((\w+)\:(\w+)(?:\[(.+?)\])?(?:\.(\w+))?)}?')
+p = re.compile(r'{?((\w+)\:(\w+)(?:\[(.+?)\])?(?:\.(\w+))?)}?')
 
 
 class Expression(object):

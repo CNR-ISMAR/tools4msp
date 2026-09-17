@@ -1549,13 +1549,7 @@ class CaseStudy(models.Model):
                 csr.domain_area = i
                 csr.set_update_outputgrid()
 
-            # DISABILITO l'async per testare. poi var ripristinato
-            ###############################################
-            print(f"DEBUG: Enqueueing run_wrapper for csr {csr.pk}")
-            task_id = async_task(run_wrapper, csr.pk, runtypelevel, hook="tools4msp.hooks.set_runstatus")
-            print(f"DEBUG: async_task returned {task_id}")
-            # csrid = _run(csr.pk, runtypelevel=runtypelevel)
-            ################################################
+            async_task(run_wrapper, csr.pk, runtypelevel, hook="tools4msp.hooks.set_runstatus")
 
             rlist = self.casestudyrun_set.filter(pk=csr.pk)
         else:
