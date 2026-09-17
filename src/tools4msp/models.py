@@ -14,7 +14,7 @@ except ImportError:
     geonode = False
 
 from django.conf import settings
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 from django.utils.safestring import mark_safe
 from django.utils.functional import lazy
 from django.utils.html import format_html
@@ -1551,8 +1551,10 @@ class CaseStudy(models.Model):
 
             # DISABILITO l'async per testare. poi var ripristinato
             ###############################################
-            # async_task(run_wrapper, csr.pk, runtypelevel, hook="tools4msp.hooks.set_runstatus")
-            csrid = _run(csr.pk, runtypelevel=runtypelevel)
+            print(f"DEBUG: Enqueueing run_wrapper for csr {csr.pk}")
+            task_id = async_task(run_wrapper, csr.pk, runtypelevel, hook="tools4msp.hooks.set_runstatus")
+            print(f"DEBUG: async_task returned {task_id}")
+            # csrid = _run(csr.pk, runtypelevel=runtypelevel)
             ################################################
 
             rlist = self.casestudyrun_set.filter(pk=csr.pk)
