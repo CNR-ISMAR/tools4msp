@@ -7,12 +7,11 @@ from rest_framework.permissions import BasePermission, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.views import APIView
-from rest_framework.schemas import AutoSchema, ManualSchema
 from rest_framework.decorators import action, parser_classes
 from rest_framework import serializers
 from rest_framework import viewsets
+from drf_spectacular.utils import extend_schema, OpenApiParameter, OpenApiTypes
 
-import coreapi, coreschema
 from tools4msp.api_views import CaseStudyViewSet as CaseStudyViewSetV1
 from tools4msp.api_views import CodedLabelViewSet as CodedLabelViewSetV1
 from tools4msp.api_views import CaseStudyRunViewSet as CaseStudyRunViewSetV1
@@ -79,24 +78,6 @@ class SensitivityViewSet(viewsets.ModelViewSet):
 #     lookup_field = 'code'
 
 
-class RunPostSchema(AutoSchema):
-    fields = ['selected_layers', 'runtypelevel', 'domain_area',]
-    def get_manual_fields(self, path, method):
-        manual_fields=[
-            coreapi.Field(
-                "selected_layers",
-                schema=coreschema.String(description="Comma-separated list of layer codes"),
-                required=False,
-                location='form'
-            ),
-            coreapi.Field(
-                "runtypelevel",
-                schema=coreschema.String(description="Level of run type: 3 (default)"),
-                required=False,
-                location='form'
-            ),
-        ]
-        return manual_fields
 
 
 class CaseStudyViewSet(CaseStudyViewSetV1):
@@ -146,24 +127,15 @@ class CaseStudyViewSet(CaseStudyViewSetV1):
         # cs.set_layer_weights()
         
 
-    run_schema = AutoSchema(
-        manual_fields=[
-            coreapi.Field(
-                "selected_layers",
-                schema=coreschema.String(description="Comma-separated list of layer codes"),
-                required=False,
-                location='query'
-            ),
-            coreapi.Field(
-                "runtypelevel",
-                schema=coreschema.String(description="Level of run type: 3 (default)"),
-                required=False,
-                location='query'
-            ),
+    # run_schema = AutoSchema(...)
+    # TODO: remove this method after migration to asyncrunpost
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("selected_layers", OpenApiTypes.STR, description="Comma-separated list of layer codes", required=False),
+            OpenApiParameter("runtypelevel", OpenApiTypes.INT, description="Level of run type: 3 (default)", required=False),
         ]
     )
-    # TODO: remove this method after migration to asyncrunpost
-    @action(detail=True, schema=run_schema)
+    @action(detail=True)
     def asyncrun(self, request, *args, **kwargs):
         """
         [DEPRECATED: see asyncrunpost]
@@ -191,7 +163,13 @@ class CaseStudyViewSet(CaseStudyViewSetV1):
 
         return Response(rjson)
         
-    @action(detail=True, schema=RunPostSchema(), methods=["POST"])
+    @extend_schema(
+        request=CaseStudyRunAsyncRunPostSerializer, # Assuming serializer handles body
+        parameters=[
+             OpenApiParameter("selected_layers", OpenApiTypes.STR, description="Comma-separated list of layer codes", location=OpenApiParameter.QUERY), # or FORM? code says request.data.get but location='form' in RunPostSchema. In DRF request.data handles form/json.
+        ],
+    )
+    @action(detail=True, methods=["POST"])
     def asyncrunpost(self, request, *args, **kwargs):
         """
         Execute an analysis for the current CaseStudy according to the CaseStudy configuration. The reference to a new CaseStudyRun will be returned.
